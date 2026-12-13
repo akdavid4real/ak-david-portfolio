@@ -1,180 +1,221 @@
-import { ArrowUpRight, Github } from "lucide-react"
-import { featuredProjects, otherProjects, type Project, type ProjectLink } from "@/data/projects"
-import { Reveal, Spotlight } from "@/components/motion"
-import { SectionHeading } from "@/components/section-heading"
-import { ChatVisual, RolesVisual } from "@/components/project-visuals"
+"use client"
+
+import { useEffect, useRef, useState, type PointerEvent } from "react"
+import { featuredProjects, otherProjects, type Project } from "@/data/projects"
+import { SectionHeader } from "@/components/section-header"
+import { Reveal, usePrefersReducedMotion } from "@/components/motion"
 import { cn } from "@/lib/utils"
 
-const isCode = (link: ProjectLink) => link.href.includes("github.com")
+const pad = (n: number) => String(n).padStart(2, "0")
+const hostOf = (href: string) => href.replace(/^https?:\/\//, "").replace(/\/$/, "")
 
-function hostOf(project: Project) {
-  const live = project.links.find((l) => !isCode(l))
-  if (live) return new URL(live.href).host
-  const code = project.links.find(isCode)
-  return code ? `github.com${new URL(code.href).pathname}` : ""
-}
-
-function LinkButton({ link, primary }: { link: ProjectLink; primary?: boolean }) {
+// What sits in the preview frame: the real screenshot when there is one,
+// otherwise a plain typographic card (no invented screens).
+function Picture({ project, className }: { project: Project; className?: string }) {
+  if (project.image) {
+    return (
+      <img
+        src={project.image}
+        alt={`${project.title}: screenshot of the live product`}
+        className={cn("block h-full w-full object-cover object-top", className)}
+        loading="lazy"
+      />
+    )
+  }
   return (
-    <a
-      href={link.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn(
-        "group/link inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all",
-        primary
-          ? "bg-foreground text-background hover:scale-[1.03]"
-          : "border border-border text-foreground hover:border-foreground/40",
-      )}
-    >
-      {isCode(link) ? <Github className="h-3.5 w-3.5" /> : null}
-      {link.label}
-      {!isCode(link) && (
-        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
-      )}
-    </a>
+    <div className={cn("flex h-full w-full flex-col justify-between bg-code p-6 text-code-foreground", className)}>
+      <span className="label text-brand">{project.kind}</span>
+      <span className="display text-6xl">{project.title}</span>
+      <span className="label opacity-70">{project.technologies.slice(0, 4).join(" / ")}</span>
+    </div>
   )
 }
 
-function Visual({ project }: { project: Project }) {
+function Links({ project }: { project: Project }) {
   return (
-    <Spotlight className="group/visual rounded-[1.4rem] border border-border bg-surface p-2 transition-all duration-500 hover:-translate-y-1 hover:border-brand/40 sm:p-3">
-      <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-[0_30px_80px_-40px_rgb(0_0_0/0.6)]">
-        {/* Browser bar */}
-        <div className="flex items-center gap-2 border-b border-border bg-surface px-3.5 py-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
-          <span className="ml-2 flex-1 truncate rounded-md bg-background px-3 py-1 text-center font-mono text-[11px] text-muted-foreground">
-            {hostOf(project)}
-          </span>
-        </div>
-        <div className="relative aspect-[16/10] overflow-hidden">
-          {project.image ? (
-            <img
-              src={project.image}
-              alt={`${project.title}: screenshot of the live product`}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover object-top transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/visual:scale-[1.04]"
-            />
-          ) : project.visual === "chat" ? (
-            <ChatVisual />
-          ) : (
-            <RolesVisual />
-          )}
-        </div>
-      </div>
-    </Spotlight>
-  )
-}
-
-function CaseStudy({ project, index, total }: { project: Project; index: number; total: number }) {
-  const flip = index % 2 === 1
-  const primary = project.links.find((l) => !isCode(l))
-  return (
-    <article className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
-      <Reveal className={cn("lg:col-span-7", flip && "lg:order-2")}>
-        <Visual project={project} />
-      </Reveal>
-
-      <Reveal className={cn("lg:col-span-5", flip && "lg:order-1")} delay={120}>
-        <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          <span className="text-brand">
-            {String(index + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}
-          </span>
-          {project.kind}
-        </p>
-        <h3 className="mt-4 text-4xl font-semibold tracking-[-0.03em] text-foreground sm:text-5xl">{project.title}</h3>
-        <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{project.description}</p>
-
-        {project.highlights && (
-          <ul className="mt-6 space-y-2.5 border-l border-border pl-5">
-            {project.highlights.map((item) => (
-              <li key={item} className="relative text-[15px] text-foreground/90">
-                <span className="absolute -left-[23px] top-[9px] h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
-                {item}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <p className="mt-6 font-mono text-xs leading-relaxed text-muted-foreground">{project.technologies.join("  ·  ")}</p>
-
-        <div className="mt-7 flex flex-wrap gap-2">
-          {project.links.map((link) => (
-            <LinkButton key={link.href} link={link} primary={link === primary} />
-          ))}
-        </div>
-      </Reveal>
-    </article>
+    <div className="flex flex-wrap gap-x-6 gap-y-2">
+      {project.links.map((link) => (
+        <a
+          key={link.href}
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="label roll text-foreground hover:text-brand"
+          data-text={`${link.label} ↗`}
+        >
+          <span>{link.label} ↗</span>
+        </a>
+      ))}
+    </div>
   )
 }
 
 export function Projects() {
+  const [open, setOpen] = useState<number | null>(0)
+  const [hovered, setHovered] = useState<number | null>(null)
+  const [finePointer, setFinePointer] = useState(false)
+  const reduced = usePrefersReducedMotion()
+  const previewRef = useRef<HTMLDivElement>(null)
+  const target = useRef({ x: 0, y: 0 })
+  const current = useRef({ x: 0, y: 0 })
+
+  useEffect(() => {
+    setFinePointer(window.matchMedia("(hover: hover) and (pointer: fine)").matches)
+  }, [])
+
+  // The preview trails the pointer a little, which makes it feel attached
+  // to the hand rather than glued to it.
+  useEffect(() => {
+    if (!finePointer) return
+    let frame = 0
+    const loop = () => {
+      const ease = reduced ? 1 : 0.16
+      current.current.x += (target.current.x - current.current.x) * ease
+      current.current.y += (target.current.y - current.current.y) * ease
+      const el = previewRef.current
+      if (el) el.style.transform = `translate3d(${current.current.x}px, ${current.current.y}px, 0) translate(-50%, -50%)`
+      frame = requestAnimationFrame(loop)
+    }
+    frame = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(frame)
+  }, [finePointer, reduced])
+
+  const onMove = (e: PointerEvent<HTMLElement>) => {
+    target.current = { x: e.clientX, y: e.clientY }
+  }
+
+  const previewing = finePointer && hovered !== null && hovered !== open ? featuredProjects[hovered] : null
+
   return (
-    <section id="work" className="scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
-      <div className="mx-auto max-w-6xl">
-        <SectionHeading
+    <section id="work" className="scroll-mt-16 py-24 md:py-36">
+      <div className="frame">
+        <SectionHeader
           index="01"
           label="Selected work"
-          title="Products people log into"
-          accent="every day."
-          intro="Platforms for schools, a church, a registration agency, developers and hungry customers. Most of them are live; click through and try them."
+          title={["Selected", "work"]}
+          aside={`${pad(featuredProjects.length)} projects`}
+          intro="Platforms for schools, a church, a registration agency, developers and hungry customers. Most are live: open one and click through."
         />
 
-        <div className="space-y-24 sm:space-y-32">
-          {featuredProjects.map((project, index) => (
-            <CaseStudy key={project.title} project={project} index={index} total={featuredProjects.length} />
-          ))}
-        </div>
-
-        {otherProjects.length > 0 && (
-          <div className="mt-32">
-            <Reveal>
-              <h3 className="mb-8 flex items-baseline justify-between text-2xl font-semibold tracking-tight text-foreground">
-                More things I've built
-                <span className="font-mono text-sm font-normal text-muted-foreground">{otherProjects.length} projects</span>
-              </h3>
-            </Reveal>
-            <ul className="border-t border-border">
-              {otherProjects.map((project, i) => (
-                <li key={project.title} className="group relative isolate border-b border-border">
-                  <Reveal delay={i * 40} className="grid gap-2 py-6 md:grid-cols-[1.1fr_1.6fr_auto] md:items-center md:gap-10">
+        <ul className="mt-16 border-b border-border md:mt-24" onPointerMove={onMove} onPointerLeave={() => setHovered(null)}>
+          {featuredProjects.map((project, i) => {
+            const isOpen = open === i
+            const panelId = `project-${i}`
+            return (
+              <li key={project.title} className="border-t border-border" onPointerEnter={() => setHovered(i)}>
+                <button
+                  type="button"
+                  onClick={() => setOpen(isOpen ? null : i)}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="group grid w-full grid-cols-12 items-baseline gap-x-4 py-5 text-left md:py-7"
+                >
+                  <span className="label col-span-2 text-muted-foreground md:col-span-1">{pad(i + 1)}</span>
+                  <span
+                    className={cn(
+                      "display col-span-10 text-[clamp(2.75rem,7.5vw,7rem)] transition-[transform,color] duration-500 ease-[cubic-bezier(0.2,0.75,0.1,1)] md:col-span-6",
+                      isOpen ? "text-brand" : "group-hover:translate-x-3 group-hover:text-brand",
+                    )}
+                  >
+                    {project.title}
+                  </span>
+                  <span className="label col-span-10 col-start-3 mt-2 text-muted-foreground md:col-span-3 md:col-start-auto md:mt-0">
+                    {project.kind}
+                  </span>
+                  <span className="col-span-2 hidden items-center justify-end gap-3 md:flex">
+                    <span className="label text-muted-foreground">{isOpen ? "Close" : "Open"}</span>
+                    <span className="relative h-3 w-3" aria-hidden>
+                      <span className="absolute left-0 top-1/2 h-px w-3 bg-foreground" />
                       <span
-                        className="absolute inset-y-0 -left-4 -right-4 -z-10 origin-left scale-x-0 rounded-xl bg-surface transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100"
-                        aria-hidden
+                        className={cn(
+                          "absolute left-1/2 top-0 h-3 w-px bg-foreground transition-transform duration-500",
+                          isOpen && "rotate-90",
+                        )}
                       />
-                      <div>
-                        <p className="text-xl font-medium tracking-tight text-foreground transition-transform duration-500 group-hover:translate-x-2">
-                          {project.title}
-                        </p>
-                        <p className="mt-0.5 font-mono text-xs text-muted-foreground">{project.kind}</p>
+                    </span>
+                  </span>
+                </button>
+
+                <div id={panelId} className="expand" data-open={isOpen} inert={!isOpen}>
+                  <div>
+                    <div className="grid grid-cols-12 gap-x-4 gap-y-8 pb-12 md:pb-16">
+                      <div className="col-span-12 md:col-span-5 md:col-start-2">
+                        <p className="text-lg leading-relaxed md:text-xl">{project.description}</p>
+                        {project.highlights && (
+                          <ul className="mt-6 space-y-2">
+                            {project.highlights.map((point) => (
+                              <li key={point} className="flex gap-3 text-sm text-muted-foreground">
+                                <span className="mt-2 h-px w-4 shrink-0 bg-brand" aria-hidden />
+                                {point}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        <p className="label mt-8 leading-6 text-muted-foreground">{project.technologies.join(" / ")}</p>
+                        <div className="mt-8">
+                          <Links project={project} />
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-sm leading-relaxed text-muted-foreground">{project.description}</p>
-                        <p className="mt-1.5 font-mono text-[11px] text-muted-foreground/80">{project.technologies.join(" · ")}</p>
+                      <div className="col-span-12 md:col-span-5 md:col-start-8">
+                        <figure className="border border-border">
+                          <div className="aspect-[16/10] overflow-hidden">
+                            <Picture project={project} />
+                          </div>
+                          <figcaption className="label flex justify-between gap-4 border-t border-border px-3 py-2 text-muted-foreground">
+                            <span className="truncate">{hostOf(project.links[0]?.href ?? "")}</span>
+                            <span>{project.image ? "Live, Dec 2026" : "Code on GitHub"}</span>
+                          </figcaption>
+                        </figure>
                       </div>
-                      <div className="flex flex-wrap gap-2 md:justify-end">
-                        {project.links.map((link) => (
-                          <a
-                            key={link.href}
-                            href={link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-sm text-foreground transition-colors hover:border-brand hover:text-brand"
-                          >
-                            {isCode(link) ? <Github className="h-3.5 w-3.5" /> : <ArrowUpRight className="h-3.5 w-3.5" />}
-                            {link.label}
-                          </a>
-                        ))}
-                      </div>
-                  </Reveal>
-                </li>
-              ))}
-            </ul>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+
+        {/* Floating preview that follows the pointer over closed rows (mouse only) */}
+        {finePointer && (
+          <div
+            ref={previewRef}
+            aria-hidden
+            className={cn(
+              "pointer-events-none fixed left-0 top-0 z-40 hidden aspect-[16/10] w-[22rem] overflow-hidden border border-border shadow-2xl transition-[opacity,scale] duration-300 md:block",
+              previewing ? "scale-100 opacity-100" : "scale-90 opacity-0",
+            )}
+          >
+            {(previewing ?? featuredProjects[0]) && <Picture project={previewing ?? featuredProjects[0]} />}
           </div>
         )}
+
+        {/* Everything else, as a plain index */}
+        <div className="mt-24 md:mt-32">
+          <div className="grid grid-cols-12 gap-4 border-t border-border pt-4">
+            <h3 className="label col-span-6 md:col-span-3">
+              <span className="text-brand">(+)</span> <span className="text-muted-foreground">Also built</span>
+            </h3>
+            <p className="label col-span-6 text-right text-muted-foreground md:col-span-9">
+              {pad(otherProjects.length)} projects
+            </p>
+          </div>
+          <ul className="mt-6">
+            {otherProjects.map((project, i) => (
+              <Reveal as="li" key={project.title} delay={i * 50} className="border-t border-border">
+                <div className="group grid grid-cols-12 gap-x-4 gap-y-2 py-5 transition-colors hover:bg-secondary/60 md:-mx-3 md:px-3">
+                  <p className="col-span-12 text-xl font-medium tracking-tight md:col-span-3">{project.title}</p>
+                  <p className="label col-span-12 text-muted-foreground md:col-span-2 md:pt-1.5">{project.kind}</p>
+                  <p className="col-span-12 text-sm leading-relaxed text-muted-foreground md:col-span-4">
+                    {project.description}
+                  </p>
+                  <div className="col-span-12 md:col-span-3 md:flex md:justify-end md:pt-1">
+                    <Links project={project} />
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   )

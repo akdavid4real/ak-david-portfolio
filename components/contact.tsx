@@ -1,9 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { ArrowUpRight, Check, Copy, MessageCircle, Phone } from "lucide-react"
 import { profile } from "@/data/profile"
-import { Magnetic, Reveal, SplitWords } from "@/components/motion"
+import { MaskLines, Reveal } from "@/components/motion"
 
 export function Contact() {
   const [copied, setCopied] = useState(false)
@@ -18,65 +17,88 @@ export function Contact() {
     }
   }
 
+  const channels = [
+    { label: "WhatsApp", value: profile.phone, href: `https://wa.me/${profile.whatsapp}`, external: true },
+    { label: "Phone", value: profile.phone, href: `tel:${profile.phone.replace(/\s/g, "")}`, external: false },
+    { label: "GitHub", value: "akdavid4real", href: profile.socials.github, external: true },
+    { label: "LinkedIn", value: "david-akinwumi-tech", href: profile.socials.linkedin, external: true },
+    { label: "X", value: "@ak_david_", href: profile.socials.x, external: true },
+  ]
+
   return (
-    <section id="contact" className="scroll-mt-24 px-5 pb-10 pt-24 sm:px-8 sm:pt-32">
-      <Reveal className="mx-auto max-w-6xl">
-        <div className="relative isolate overflow-hidden rounded-[2rem] border border-border bg-surface px-6 py-16 sm:px-14 sm:py-24">
-          <div className="aurora -z-10 opacity-70" aria-hidden />
-          <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-            <span className="text-brand">05</span>
-            <span className="h-px w-10 bg-border" aria-hidden />
-            Contact
+    <section id="contact" className="scroll-mt-16 bg-brand text-brand-foreground">
+      <div className="frame pb-10 pt-6 md:pb-14">
+        <div className="grid grid-cols-12 gap-4 border-t border-brand-foreground/25 pt-4">
+          <p className="label col-span-6 md:col-span-3">(05) Contact</p>
+          <p className="label col-span-6 text-right md:col-span-9">
+            Open to full-stack roles and freelance builds
           </p>
+        </div>
 
-          <h2 className="mt-8 max-w-4xl text-5xl font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-7xl lg:text-8xl">
-            <SplitWords text="Have something" />
-            <br />
-            <span className="font-serif font-normal italic tracking-[-0.01em] text-brand">
-              <SplitWords text="worth building?" delay={150} />
-            </span>
-          </h2>
+        <h2 className="mt-14 md:mt-20">
+          <a href={`mailto:${profile.email}`} className="group block" aria-label={`Email ${profile.name}`}>
+            <MaskLines
+              className="display text-[clamp(4.5rem,19vw,20rem)] leading-[0.82]"
+              stagger={110}
+              lines={[
+                <span key="a" className="block transition-transform duration-700 ease-[cubic-bezier(0.2,0.75,0.1,1)] group-hover:translate-x-4">
+                  Let&apos;s build
+                </span>,
+                <span key="b" className="flex items-center justify-between gap-6">
+                  <span className="transition-transform duration-700 ease-[cubic-bezier(0.2,0.75,0.1,1)] group-hover:-translate-x-4">
+                    something
+                  </span>
+                  <span
+                    aria-hidden
+                    className="font-sans text-[0.45em] font-light leading-none transition-transform duration-700 ease-[cubic-bezier(0.2,0.75,0.1,1)] group-hover:-translate-y-2 group-hover:translate-x-2"
+                  >
+                    ↗
+                  </span>
+                </span>,
+              ]}
+            />
+          </a>
+        </h2>
 
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            I'm open to full-stack roles, freelance builds and the occasional good side project. Email gets the
-            fastest answer.
-          </p>
-
-          <div className="mt-12 flex flex-wrap items-center gap-4">
-            <Magnetic strength={0.4}>
+        <div className="mt-14 grid grid-cols-12 gap-x-4 gap-y-10 md:mt-20">
+          <Reveal className="col-span-12 md:col-span-5">
+            <p className="label opacity-70">Email gets the fastest answer</p>
+            <div className="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-2">
               <a
                 href={`mailto:${profile.email}`}
-                className="group inline-flex h-14 items-center gap-2 rounded-full bg-brand px-8 text-base font-semibold text-brand-foreground shadow-[0_10px_50px_-10px] shadow-brand/60 transition-transform hover:scale-[1.04]"
+                className="text-2xl font-medium tracking-tight underline decoration-1 underline-offset-[6px] md:text-3xl"
               >
-                Email me
-                <ArrowUpRight className="h-5 w-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                {profile.email}
               </a>
-            </Magnetic>
-            <button
-              type="button"
-              onClick={copyEmail}
-              className="inline-flex h-14 items-center gap-2.5 rounded-full border border-border bg-background/60 px-6 font-mono text-sm text-foreground backdrop-blur transition-colors hover:border-foreground/40"
-            >
-              {copied ? <Check className="h-4 w-4 text-brand" /> : <Copy className="h-4 w-4" />}
-              <span aria-live="polite">{copied ? "Copied to clipboard" : profile.email}</span>
-            </button>
-          </div>
+              <button type="button" onClick={copyEmail} className="label roll" data-text={copied ? "Copied" : "Copy"}>
+                <span>{copied ? "Copied" : "Copy"}</span>
+              </button>
+              <span className="sr-only" aria-live="polite">
+                {copied ? "Email address copied" : ""}
+              </span>
+            </div>
+          </Reveal>
 
-          <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground">
-            <a
-              href={`https://wa.me/${profile.whatsapp}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
-            >
-              <MessageCircle className="h-4 w-4" /> WhatsApp
-            </a>
-            <a href={`tel:${profile.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 transition-colors hover:text-foreground">
-              <Phone className="h-4 w-4" /> {profile.phone}
-            </a>
-          </div>
+          <Reveal className="col-span-12 md:col-span-6 md:col-start-7" delay={120}>
+            <ul>
+              {channels.map((channel) => (
+                <li key={channel.label} className="border-t border-brand-foreground/25 last:border-b">
+                  <a
+                    href={channel.href}
+                    {...(channel.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="group flex items-baseline justify-between gap-4 py-3"
+                  >
+                    <span className="label">{channel.label}</span>
+                    <span className="text-sm transition-transform duration-500 group-hover:-translate-x-1">
+                      {channel.value} <span aria-hidden>↗</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
-      </Reveal>
+      </div>
     </section>
   )
 }

@@ -1,10 +1,10 @@
 "use client"
 
 // Small, dependency-free motion helpers. Every effect here checks
-// prefers-reduced-motion and the CSS in app/globals.css switches the
+// prefers-reduced-motion, and the CSS in app/globals.css switches the
 // transitions off too, so nothing moves for people who asked it not to.
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ElementType, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 export function usePrefersReducedMotion() {
@@ -33,7 +33,7 @@ export function useInView<T extends Element>(threshold = 0.15) {
           observer.disconnect()
         }
       },
-      { threshold, rootMargin: "0px 0px -8% 0px" },
+      { threshold, rootMargin: "0px 0px -6% 0px" },
     )
     observer.observe(el)
     return () => observer.disconnect()
@@ -41,44 +41,51 @@ export function useInView<T extends Element>(threshold = 0.15) {
   return [ref, inView] as const
 }
 
-// Fades, lifts and un-blurs its children the first time they scroll into view.
+// Fades and lifts its children the first time they scroll into view.
 export function Reveal({
   children,
   className,
   delay = 0,
+  as: Tag = "div",
 }: {
   children: ReactNode
   className?: string
   delay?: number
+  as?: ElementType
 }) {
   const [ref, inView] = useInView<HTMLDivElement>()
   return (
-    <div
+    <Tag
       ref={ref}
       data-visible={inView}
       className={cn("reveal", className)}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
     >
       {children}
-    </div>
+    </Tag>
   )
 }
 
-// Splits a line into words that rise in one after another.
-export function SplitWords({
-  text,
+// Big type that slides up line by line from behind a mask.
+// Screen readers get the whole text once; the animated lines are hidden from them.
+export function MaskLines({
+  lines,
   className,
-  stagger = 55,
+  lineClassName,
   delay = 0,
+  stagger = 90,
   immediate = false,
+  as: Tag = "span",
 }: {
-  text: string
+  lines: ReactNode[]
   className?: string
-  stagger?: number
+  lineClassName?: string
   delay?: number
+  stagger?: number
   immediate?: boolean
+  as?: ElementType
 }) {
-  const [ref, inView] = useInView<HTMLSpanElement>(0.1)
+  const [ref, inView] = useInView<HTMLElement>(0.2)
   const [mounted, setMounted] = useState(false)
   useEffect(() => {
     if (!immediate) return
@@ -86,140 +93,35 @@ export function SplitWords({
     return () => cancelAnimationFrame(id)
   }, [immediate])
   const visible = immediate ? mounted : inView
-  const words = text.split(" ")
+  const label = lines.filter((line) => typeof line === "string").join(" ")
   return (
-    <span ref={ref} data-visible={visible} className={className}>
-      <span className="sr-only">{text}</span>
-      {words.map((word, i) => (
-        <span key={`${word}-${i}`} className="word" aria-hidden>
-          <span style={{ transitionDelay: `${delay + i * stagger}ms` }}>{word}</span>
-          {i < words.length - 1 ? " " : null}
+    <Tag ref={ref} data-visible={visible} className={cn("block", className)}>
+      {label && <span className="sr-only">{label}</span>}
+      {lines.map((line, i) => (
+        <span key={i} className={cn("mask-line", lineClassName)} aria-hidden={label ? true : undefined}>
+          <span style={{ transitionDelay: `${delay + i * stagger}ms` }}>{line}</span>
         </span>
       ))}
-    </span>
+    </Tag>
   )
 }
 
-// Counts up to a number when it scrolls into view.
-export function Counter({ to, suffix = "", duration = 1400 }: { to: number; suffix?: string; duration?: number }) {
-  const [ref, inView] = useInView<HTMLSpanElement>(0.4)
-  const reduced = usePrefersReducedMotion()
-  const [value, setValue] = useState(0)
-  useEffect(() => {
-    if (!inView) return
-    if (reduced) {
-      setValue(to)
-      return
-    }
-    let frame = 0
-    const start = performance.now()
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration)
-      const eased = 1 - Math.pow(1 - t, 4)
-      setValue(Math.round(eased * to))
-      if (t < 1) frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [inView, reduced, to, duration])
-  return (
-    <span ref={ref} className="tabular-nums">
-      {value}
-      {suffix}
-    </span>
-  )
-}
-
-// A card that carries a soft light under the pointer (see .spotlight in globals.css).
-export function Spotlight({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    const el = ref.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    el.style.setProperty("--mx", `${e.clientX - rect.left}px`)
-    el.style.setProperty("--my", `${e.clientY - rect.top}px`)
-  }
-  return (
-    <div ref={ref} onPointerMove={onMove} className={cn("spotlight", className)} style={style}>
-      {children}
-    </div>
-  )
-}
-
-// Tilts its child a few degrees toward the pointer, like a card held in the hand.
-export function Tilt({ children, className, max = 6 }: { children: ReactNode; className?: string; max?: number }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const reduced = usePrefersReducedMotion()
-  const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (reduced || e.pointerType !== "mouse") return
-    const el = ref.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    const x = (e.clientX - rect.left) / rect.width - 0.5
-    const y = (e.clientY - rect.top) / rect.height - 0.5
-    el.style.transform = `perspective(1200px) rotateY(${x * max}deg) rotateX(${-y * max}deg)`
-  }
-  const onLeave = () => {
-    if (ref.current) ref.current.style.transform = ""
-  }
-  return (
-    <div
-      ref={ref}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      className={cn("transition-transform duration-300 ease-out will-change-transform", className)}
-    >
-      {children}
-    </div>
-  )
-}
-
-// Pulls a button a little toward the pointer when it comes close.
-export function Magnetic({ children, className, strength = 0.3 }: { children: ReactNode; className?: string; strength?: number }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const reduced = usePrefersReducedMotion()
-  const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (reduced || e.pointerType !== "mouse") return
-    const el = ref.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    const x = e.clientX - (rect.left + rect.width / 2)
-    const y = e.clientY - (rect.top + rect.height / 2)
-    el.style.transform = `translate(${x * strength}px, ${y * strength}px)`
-  }
-  const onLeave = () => {
-    if (ref.current) ref.current.style.transform = ""
-  }
-  return (
-    <div
-      ref={ref}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      className={cn("inline-block transition-transform duration-300 ease-out", className)}
-    >
-      {children}
-    </div>
-  )
-}
-
-// Thin bar across the top of the page that fills as you scroll.
+// A thin orange line along the top of the page that tracks how far you've read.
 export function ScrollProgress() {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     let frame = 0
-    const update = () => {
-      frame = 0
-      const el = ref.current
-      if (!el) return
-      const max = document.documentElement.scrollHeight - window.innerHeight
-      const progress = max > 0 ? window.scrollY / max : 0
-      el.style.transform = `scaleX(${progress})`
-    }
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const el = ref.current
+        if (!el) return
+        const max = document.documentElement.scrollHeight - window.innerHeight
+        const progress = max > 0 ? window.scrollY / max : 0
+        el.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`
+      })
     }
-    update()
+    onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onScroll)
     return () => {
@@ -234,5 +136,26 @@ export function ScrollProgress() {
       aria-hidden
       className="fixed inset-x-0 top-0 z-[70] h-[2px] origin-left scale-x-0 bg-brand"
     />
+  )
+}
+
+// The current time in Lagos, so visitors know when a reply is likely.
+export function LagosTime({ className }: { className?: string }) {
+  const [time, setTime] = useState<string | null>(null)
+  useEffect(() => {
+    const format = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Africa/Lagos",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+    const tick = () => setTime(format.format(new Date()))
+    tick()
+    const id = window.setInterval(tick, 15_000)
+    return () => window.clearInterval(id)
+  }, [])
+  return (
+    <span className={cn("tabular-nums", className)} suppressHydrationWarning>
+      {time ?? "--:--"} WAT
+    </span>
   )
 }

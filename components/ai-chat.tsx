@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { MessageCircle, Send, X } from "lucide-react"
+import { Send } from "lucide-react"
 
 interface Message {
   role: "user" | "assistant"
@@ -66,20 +66,21 @@ export function AIChat() {
 
   return (
     <>
-      <Button
+      <button
+        type="button"
         onClick={() => setIsOpen(true)}
-        size="lg"
-        className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full bg-brand text-brand-foreground shadow-[0_10px_40px_-10px] shadow-brand/60 transition-transform hover:scale-105 hover:bg-brand"
+        className="label fixed bottom-5 right-5 z-50 inline-flex items-center gap-2.5 bg-foreground px-4 py-3 text-background shadow-lg transition-colors hover:bg-brand hover:text-brand-foreground"
         aria-label="Ask the portfolio assistant"
       >
-        <MessageCircle className="h-6 w-6" />
-      </Button>
+        <span className="h-1.5 w-1.5 bg-brand" aria-hidden />
+        Ask AI about my work
+      </button>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-[500px] h-[600px] flex flex-col p-0">
           <DialogHeader className="p-6 pb-4 border-b">
             <div className="flex items-center justify-between">
-              <DialogTitle>Ask about my portfolio</DialogTitle>
+              <DialogTitle className="display text-3xl font-normal">Ask about my work</DialogTitle>
               <Button variant="ghost" size="sm" onClick={clearChat}>
                 Clear
               </Button>
@@ -95,8 +96,8 @@ export function AIChat() {
             {messages.map((msg, idx) => (
               <div key={idx} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div
-                  className={`max-w-[80%] rounded-lg p-3 ${
-                    msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"
+                  className={`max-w-[80%] p-3 ${
+                    msg.role === "user" ? "bg-foreground text-background" : "border border-border"
                   }`}
                 >
                   <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
@@ -105,7 +106,7 @@ export function AIChat() {
             ))}
             {isLoading && (
               <div className="flex justify-start">
-                <div className="bg-muted rounded-lg p-3">
+                <div className="border border-border p-3">
                   <p className="text-sm">Thinking...</p>
                 </div>
               </div>
