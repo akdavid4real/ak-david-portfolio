@@ -113,8 +113,11 @@ export function Counter({ to, suffix = "", duration = 1400 }: { to: number; suff
     }
     let frame = 0
     const start = performance.now()
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration)
+    // Read the clock here instead of trusting requestAnimationFrame's timestamp:
+    // the first frame's timestamp can be earlier than \`start\`, which made t
+    // negative and flashed numbers like -234 before the count settled.
+    const tick = () => {
+      const t = Math.min(1, Math.max(0, (performance.now() - start) / duration))
       const eased = 1 - Math.pow(1 - t, 4)
       setValue(Math.round(eased * to))
       if (t < 1) frame = requestAnimationFrame(tick)
