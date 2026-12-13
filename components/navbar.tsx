@@ -1,14 +1,14 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react"
 import { useTheme } from "next-themes"
 import { profile } from "@/data/profile"
+import { LagosTime } from "@/components/motion"
 import { cn } from "@/lib/utils"
 
 const navLinks = [
   { id: "work", label: "Work" },
-  { id: "craft", label: "Craft" },
+  { id: "craft", label: "How I build" },
   { id: "experience", label: "Experience" },
   { id: "about", label: "About" },
 ]
@@ -28,10 +28,10 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  // Highlight the link for whichever section fills the middle of the screen.
+  // Mark the link for whichever section fills the middle of the screen.
   useEffect(() => {
-    const sections = navLinks
-      .map((link) => document.getElementById(link.id))
+    const sections = [...navLinks.map((link) => link.id), "contact"]
+      .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el))
     const observer = new IntersectionObserver(
       (entries) => {
@@ -47,99 +47,112 @@ export function Navbar() {
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : ""
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false)
+    }
+    window.addEventListener("keydown", onKey)
     return () => {
       document.body.style.overflow = ""
+      window.removeEventListener("keydown", onKey)
     }
   }, [open])
 
   const isDark = resolvedTheme === "dark"
-  const toggleTheme = () => setTheme(isDark ? "light" : "dark")
+  const themeLabel = mounted ? (isDark ? "Light" : "Dark") : "Theme"
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:pt-5">
-      <nav
-        className={cn(
-          "mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full border pl-2 pr-2 transition-all duration-500 sm:pl-3",
-          scrolled || open
-            ? "border-border bg-background/70 shadow-[0_8px_40px_-12px_rgb(0_0_0/0.35)] backdrop-blur-xl"
-            : "border-transparent bg-transparent",
-        )}
-        aria-label="Main"
-      >
-        <a href="#top" className="group flex items-center gap-2.5 rounded-full pr-3" onClick={() => setOpen(false)}>
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-brand font-mono text-xs font-bold text-brand-foreground transition-transform duration-500 group-hover:rotate-[360deg]">
-            AK
-          </span>
-          <span className="hidden text-sm font-medium tracking-tight text-foreground sm:inline">{profile.name}</span>
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500",
+        scrolled || open ? "border-border bg-background" : "border-transparent bg-transparent",
+      )}
+    >
+      <nav className="frame grid h-16 grid-cols-12 items-center gap-4" aria-label="Main">
+        <a href="#top" className="col-span-6 flex items-baseline gap-3 md:col-span-3" onClick={() => setOpen(false)}>
+          <span className="display text-2xl leading-none">{profile.name}</span>
+          <span className="label hidden text-muted-foreground sm:inline">Full-stack dev</span>
         </a>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <ul className="col-span-5 hidden items-center gap-7 md:flex">
           {navLinks.map((link) => (
-            <a
-              key={link.id}
-              href={`#${link.id}`}
-              className={cn(
-                "relative rounded-full px-4 py-2 text-sm transition-colors",
-                active === link.id ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {active === link.id && <span className="absolute inset-0 -z-10 rounded-full bg-secondary" aria-hidden />}
-              {link.label}
-            </a>
+            <li key={link.id}>
+              <a
+                href={`#${link.id}`}
+                className={cn(
+                  "label roll transition-colors",
+                  active === link.id ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                )}
+                data-text={link.label}
+                aria-current={active === link.id ? "true" : undefined}
+              >
+                <span>{link.label}</span>
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        <div className="flex items-center gap-1.5">
+        <div className="col-span-6 flex items-center justify-end gap-5 md:col-span-4">
+          <span className="label hidden text-muted-foreground lg:inline">
+            Lagos <LagosTime />
+          </span>
           <button
             type="button"
-            onClick={toggleTheme}
-            aria-label="Switch light or dark theme"
-            className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            onClick={() => setTheme(isDark ? "light" : "dark")}
+            className="label roll text-muted-foreground hover:text-foreground"
+            data-text={themeLabel}
+            aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
           >
-            {mounted ? isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" /> : <span className="h-4 w-4" />}
+            <span>{themeLabel}</span>
           </button>
           <a
             href="#contact"
-            className="group hidden items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition-transform hover:scale-[1.03] sm:inline-flex"
+            className="label hidden items-center gap-2 bg-foreground px-3 py-2 text-background transition-colors hover:bg-brand hover:text-brand-foreground sm:inline-flex"
           >
-            Let's talk
-            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <span className="h-1.5 w-1.5 bg-brand" aria-hidden />
+            Contact
           </a>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            aria-label={open ? "Close menu" : "Open menu"}
+            className="label md:hidden"
             aria-expanded={open}
-            className="grid h-9 w-9 place-items-center rounded-full text-foreground hover:bg-secondary md:hidden"
+            aria-controls="mobile-menu"
           >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {open ? "Close" : "Menu"}
           </button>
         </div>
       </nav>
 
       {/* Full-screen menu on phones */}
       <div
+        id="mobile-menu"
         className={cn(
-          "fixed inset-0 -z-10 bg-background/95 backdrop-blur-xl transition-opacity duration-500 md:hidden",
-          open ? "opacity-100" : "pointer-events-none opacity-0",
+          "fixed inset-x-0 bottom-0 top-16 bg-background transition-opacity duration-500 md:hidden",
+          open ? "opacity-100" : "pointer-events-none invisible opacity-0",
         )}
       >
-        <div className="flex h-full flex-col justify-center px-8">
-          {[...navLinks, { id: "contact", label: "Contact" }].map((link, i) => (
-            <a
-              key={link.id}
-              href={`#${link.id}`}
-              onClick={() => setOpen(false)}
-              className={cn(
-                "border-b border-border py-5 text-4xl font-semibold tracking-tight text-foreground transition-all duration-500",
-                open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
-              )}
-              style={{ transitionDelay: open ? `${100 + i * 60}ms` : "0ms" }}
-            >
-              <span className="mr-4 font-mono text-sm text-brand">0{i + 1}</span>
-              {link.label}
-            </a>
-          ))}
+        <div className="frame flex h-full flex-col justify-between pb-8 pt-6">
+          <ul>
+            {[...navLinks, { id: "contact", label: "Contact" }].map((link, i) => (
+              <li key={link.id} className="border-b border-border">
+                <a
+                  href={`#${link.id}`}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "flex items-baseline justify-between py-4 transition-all duration-700",
+                    open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0",
+                  )}
+                  style={{ transitionDelay: open ? `${80 + i * 60}ms` : "0ms" }}
+                >
+                  <span className="display text-6xl">{link.label}</span>
+                  <span className="label text-brand">0{i + 1}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="label text-muted-foreground">
+            Lagos <LagosTime />
+          </p>
         </div>
       </div>
     </header>

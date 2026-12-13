@@ -1,165 +1,122 @@
 "use client"
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react"
-import { ArrowUpRight, Check, Github } from "lucide-react"
-import { practices } from "@/data/profile"
+import { useState } from "react"
+import { practices, type Practice } from "@/data/profile"
 import { highlight, type Tone } from "@/lib/highlight"
+import { SectionHeader } from "@/components/section-header"
 import { Reveal } from "@/components/motion"
 import { cn } from "@/lib/utils"
 
+// Kept deliberately quiet: one accent for strings and annotations, the rest
+// in shades of the code colour, so the code reads as text, not a light show.
 const toneClass: Record<Tone, string> = {
-  comment: "text-white/35 italic",
-  string: "text-[oklch(0.88_0.17_125)]",
-  keyword: "text-[oklch(0.76_0.16_300)]",
-  annotation: "text-[oklch(0.82_0.15_60)]",
-  number: "text-[oklch(0.8_0.15_60)]",
-  fn: "text-[oklch(0.82_0.1_220)]",
-  plain: "text-white/85",
+  comment: "italic opacity-45",
+  string: "text-brand",
+  keyword: "font-semibold",
+  annotation: "text-brand",
+  number: "text-brand",
+  fn: "underline decoration-brand/50 underline-offset-4",
+  plain: "opacity-85",
 }
 
-const languageLabel = { ts: "TypeScript", js: "JavaScript", java: "Java" } as const
+const languageName = { ts: "TypeScript", js: "JavaScript", java: "Java" } as const
+const PREVIEW_LINES = 12
 
-export function CraftPanel() {
-  const [active, setActive] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const tabsRef = useRef<HTMLDivElement>(null)
-  const practice = practices[active]
-
-  // Moves to the next practice on its own until someone picks one.
-  useEffect(() => {
-    if (paused) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const id = setTimeout(() => setActive((i) => (i + 1) % practices.length), 9000)
-    return () => clearTimeout(id)
-  }, [active, paused])
-
-  const pick = (i: number) => {
-    setPaused(true)
-    setActive(i)
-  }
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "ArrowRight" && e.key !== "ArrowLeft") return
-    e.preventDefault()
-    const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1
-    const next = (active + step + practices.length) % practices.length
-    pick(next)
-    tabsRef.current?.querySelectorAll<HTMLButtonElement>("[role=tab]")[next]?.focus()
-  }
+function CodeBlock({ practice }: { practice: Practice }) {
+  const [expanded, setExpanded] = useState(false)
+  const lines = highlight(practice.code)
+  const long = lines.length > PREVIEW_LINES + 2
+  const shown = long && !expanded ? lines.slice(0, PREVIEW_LINES) : lines
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10">
-      <Reveal>
-        <div ref={tabsRef} role="tablist" aria-orientation="vertical" aria-label="How I build" onKeyDown={onKeyDown} className="space-y-2">
-          {practices.map((p, i) => {
-            const selected = i === active
-            return (
-              <button
-                key={p.id}
-                role="tab"
-                id={`tab-${p.id}`}
-                aria-selected={selected}
-                aria-controls={`panel-${p.id}`}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => pick(i)}
-                className={cn(
-                  "group relative w-full overflow-hidden rounded-2xl border p-5 text-left transition-all duration-500 sm:p-6",
-                  selected ? "border-brand/40 bg-surface" : "border-transparent hover:bg-surface/60",
-                )}
-              >
-                <div className="flex items-start gap-4">
-                  <span className={cn("mt-1 font-mono text-xs", selected ? "text-brand" : "text-muted-foreground")}>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div className="flex-1">
-                    <p className={cn("text-lg font-medium tracking-tight transition-colors sm:text-xl", selected ? "text-foreground" : "text-muted-foreground group-hover:text-foreground")}>
-                      {p.title}
-                    </p>
-                    <div
-                      className={cn(
-                        "grid transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
-                        selected ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-                      )}
-                    >
-                      <div className="overflow-hidden">
-                        <p className="text-[15px] leading-relaxed text-muted-foreground">{p.summary}</p>
-                        <ul className="mt-4 space-y-2">
-                          {p.points.map((point) => (
-                            <li key={point} className="flex gap-2.5 text-sm text-foreground/90">
-                              <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                              {point}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {/* Timer bar while the panel advances by itself */}
-                {selected && !paused && (
-                  <span
-                    key={`bar-${active}`}
-                    className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-brand/70 motion-safe:animate-[grow_9s_linear_forwards]"
-                    aria-hidden
-                  />
-                )}
-              </button>
-            )
-          })}
-        </div>
-      </Reveal>
-
-      <Reveal delay={120} className="min-w-0">
-        <div
-          role="tabpanel"
-          id={`panel-${practice.id}`}
-          aria-labelledby={`tab-${practice.id}`}
-          className="overflow-hidden rounded-2xl border border-white/10 bg-code shadow-[0_40px_120px_-40px_rgb(0_0_0/0.7)]"
+    <figure className="border border-border bg-code text-code-foreground">
+      <figcaption className="label flex items-center justify-between gap-4 border-b border-white/10 px-4 py-3">
+        <span className="truncate opacity-80">{practice.file}</span>
+        <span className="shrink-0 text-brand">{languageName[practice.language]}</span>
+      </figcaption>
+      <div className="relative">
+        <pre className="overflow-x-auto px-4 py-5 font-mono text-[12.5px] leading-6 md:text-[13px]">
+          <code>
+            {shown.map((line, i) => (
+              <div key={i} className="flex">
+                <span className="mr-5 w-5 shrink-0 select-none text-right opacity-30">{i + 1}</span>
+                <span className="whitespace-pre">
+                  {line.map((piece, j) => (
+                    <span key={j} className={toneClass[piece.tone]}>
+                      {piece.text}
+                    </span>
+                  ))}
+                </span>
+              </div>
+            ))}
+          </code>
+        </pre>
+        {long && !expanded && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-code to-transparent" />
+        )}
+      </div>
+      <div className="label flex items-center justify-between gap-4 border-t border-white/10 px-4 py-3">
+        {long ? (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="roll text-code-foreground hover:text-brand"
+            data-text={expanded ? "Show less" : `Show all ${lines.length} lines`}
+            aria-expanded={expanded}
+          >
+            <span>{expanded ? "Show less" : `Show all ${lines.length} lines`}</span>
+          </button>
+        ) : (
+          <span className="opacity-60">Excerpt, trimmed where marked</span>
+        )}
+        <a
+          href={practice.source.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="roll hover:text-brand"
+          data-text={`${practice.source.label} repo ↗`}
         >
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="h-3 w-3 shrink-0 rounded-full bg-[#ff5f57]" />
-              <span className="h-3 w-3 shrink-0 rounded-full bg-[#febc2e]" />
-              <span className="h-3 w-3 shrink-0 rounded-full bg-[#28c840]" />
-              <span className="ml-2 truncate font-mono text-xs text-white/50">{practice.file}</span>
-            </div>
-            <span className="shrink-0 rounded-full border border-white/10 px-2.5 py-0.5 font-mono text-[10px] text-white/50">
-              {languageLabel[practice.language]}
-            </span>
-          </div>
+          <span>{practice.source.label} repo ↗</span>
+        </a>
+      </div>
+    </figure>
+  )
+}
 
-          <pre key={practice.id} className="max-h-[460px] overflow-auto p-5 font-mono text-[12.5px] leading-6 motion-safe:animate-[fade-up_500ms_cubic-bezier(0.16,1,0.3,1)] sm:text-[13px]">
-            <code>
-              {highlight(practice.code).map((line, i) => (
-                <div key={i} className="flex">
-                  <span className="mr-5 w-6 shrink-0 select-none text-right text-white/20">{i + 1}</span>
-                  <span className="whitespace-pre">
-                    {line.length === 0 ? " " : line.map((piece, j) => (
-                      <span key={j} className={toneClass[piece.tone]}>
-                        {piece.text}
-                      </span>
-                    ))}
-                  </span>
-                </div>
-              ))}
-            </code>
-          </pre>
+export function Craft() {
+  return (
+    <section id="craft" className="scroll-mt-16 py-24 md:py-36">
+      <div className="frame">
+        <SectionHeader
+          index="02"
+          label="How I build"
+          title={["The parts", "users never see"]}
+          intro="Four problems I've had to solve for real, and the code from my own repos that solved them."
+        />
 
-          <div className="flex items-center justify-between border-t border-white/10 px-4 py-3 text-xs text-white/50">
-            <span>Excerpt from my own repo, trimmed where marked</span>
-            <a
-              href={practice.source.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-white/80 transition-colors hover:text-white"
-            >
-              <Github className="h-3.5 w-3.5" />
-              {practice.source.label}
-              <ArrowUpRight className="h-3 w-3" />
-            </a>
-          </div>
-        </div>
-      </Reveal>
-    </div>
+        <ol className="mt-16 md:mt-24">
+          {practices.map((practice, i) => (
+            <li key={practice.id} className="grid grid-cols-12 gap-x-4 gap-y-8 border-t border-border py-10 md:py-14">
+              <Reveal className="col-span-12 md:col-span-4">
+                <p className="label text-brand">02.{i + 1}</p>
+                <h3 className="mt-4 text-3xl font-medium leading-[1.05] tracking-tight md:text-4xl">{practice.title}</h3>
+                <p className="mt-5 leading-relaxed text-muted-foreground">{practice.summary}</p>
+                <ul className="mt-6 space-y-3 border-t border-border pt-5">
+                  {practice.points.map((point) => (
+                    <li key={point} className="flex gap-3 text-sm">
+                      <span className="mt-2 h-px w-4 shrink-0 bg-brand" aria-hidden />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+              <Reveal className={cn("col-span-12 min-w-0 md:col-span-7 md:col-start-6")} delay={120}>
+                <CodeBlock practice={practice} />
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
   )
 }
