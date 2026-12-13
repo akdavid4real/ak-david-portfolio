@@ -1,8 +1,8 @@
 import { Navbar } from "@/components/navbar"
 import { Hero } from "@/components/hero"
-import { About } from "@/components/about"
 import { Projects } from "@/components/projects"
 import { Experience } from "@/components/experience"
+import { About } from "@/components/about"
 import { Contact } from "@/components/contact"
 import { Footer } from "@/components/footer"
 import { AIChat } from "@/components/ai-chat"
@@ -13,9 +13,9 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <About />
         <Projects />
         <Experience />
+        <About />
         <Contact />
       </main>
       <Footer />

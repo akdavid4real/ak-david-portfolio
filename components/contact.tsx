@@ -1,128 +1,63 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Mail, MessageCircle, Phone } from "lucide-react"
+import { Check, Copy, Mail, MessageCircle, Phone } from "lucide-react"
+import { profile } from "@/data/profile"
+import { Reveal } from "@/components/reveal"
 
 export function Contact() {
-  const [isVisible, setIsVisible] = useState(false)
-  const sectionRef = useRef<HTMLElement>(null)
+  const [copied, setCopied] = useState(false)
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true)
-        }
-      },
-      { threshold: 0.1 },
-    )
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current)
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      window.location.href = `mailto:${profile.email}`
     }
-
-    return () => observer.disconnect()
-  }, [])
+  }
 
   return (
-    <section
-      id="contact"
-      ref={sectionRef}
-      className="min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 py-20"
-    >
-      <div className="max-w-2xl w-full">
-        <div
-          className={`transition-all duration-1000 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-          }`}
-        >
-          <h2 className="text-3xl sm:text-4xl font-bold mb-6 flex items-center gap-4">
-            <span className="text-primary font-mono text-xl sm:text-2xl">04.</span>
-            <span className="text-foreground">Get In Touch</span>
+    <section id="contact" className="scroll-mt-20 border-t border-border px-5 py-24 sm:px-8">
+      <Reveal className="mx-auto max-w-6xl">
+        <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-8 sm:p-14">
+          <div
+            className="pointer-events-none absolute -bottom-32 -right-24 h-80 w-80 rounded-full bg-brand opacity-10 blur-3xl"
+            aria-hidden
+          />
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-brand">Contact</p>
+          <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
+            Have a product to build or a role to fill?
           </h2>
-
-          <p className="text-lg text-muted-foreground mb-12 leading-relaxed">
-            I'm currently open to new opportunities and collaborations. Whether you have a project in mind or just want
-            to connect, feel free to reach out!
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            I'm open to full-stack roles, freelance builds and collaborations. Email is the fastest way to reach me.
           </p>
 
-          <div className="grid gap-4 mb-8">
-            <Card className="bg-card hover:border-primary transition-colors">
-              <CardContent className="flex items-center gap-4 p-6">
-                <Mail className="h-6 w-6 text-primary" />
-                <div className="flex-1">
-                  <p className="text-sm text-muted-foreground">Email</p>
-                  <div className="flex flex-col gap-1">
-                    <a
-                      href="https://mail.google.com/mail/?view=cm&fs=1&to=akdavid4real@gmail.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-foreground hover:text-primary transition-colors cursor-pointer"
-                    >
-                      akdavid4real@gmail.com
-                    </a>
-                    <a
-                      href="mailto:akdavid4real@gmail.com"
-                      className="text-xs text-muted-foreground hover:text-primary transition-colors cursor-pointer"
-                    >
-                      (or use default email app)
-                    </a>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card hover:border-primary transition-colors">
-              <CardContent className="flex items-center gap-4 p-6">
-                <Phone className="h-6 w-6 text-primary" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Phone / WhatsApp</p>
-                  <a href="tel:+2348100865582" className="text-foreground hover:text-primary transition-colors">
-                    +234 810 086 5582
-                  </a>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* <Card className="bg-card hover:border-primary transition-colors">
-              <CardContent className="flex items-center gap-4 p-6">
-                <MessageCircle className="h-6 w-6 text-primary" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Telegram</p>
-                  <a
-                    href="https://t.me/+2348100865582"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-foreground hover:text-primary transition-colors"
-                  >
-                    @akdavid
-                  </a>
-                </div>
-              </CardContent>
-            </Card> */}
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Button asChild size="lg">
+              <a href={`mailto:${profile.email}`}>
+                <Mail className="h-4 w-4" />
+                Email me
+              </a>
+            </Button>
+            <Button size="lg" variant="outline" onClick={copyEmail}>
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Copied" : profile.email}
+            </Button>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Button asChild size="lg" className="flex-1 sm:flex-none">
-              <a 
-                href="https://mail.google.com/mail/?view=cm&fs=1&to=akdavid4real@gmail.com" 
-                target="_blank"
-                rel="noopener noreferrer"
-                className="cursor-pointer"
-              >
-                Send via Gmail
-              </a>
-            </Button>
-            <Button asChild variant="outline" size="lg" className="flex-1 sm:flex-none">
-              <a href="mailto:akdavid4real@gmail.com" className="cursor-pointer">
-                Use Default App
-              </a>
-            </Button>
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground">
+            <a href={`https://wa.me/${profile.whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-foreground">
+              <MessageCircle className="h-4 w-4" /> WhatsApp
+            </a>
+            <a href={`tel:${profile.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 hover:text-foreground">
+              <Phone className="h-4 w-4" /> {profile.phone}
+            </a>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   )
 }

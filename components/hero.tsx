@@ -1,73 +1,80 @@
-"use client"
-
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Github, Linkedin, Twitter } from "lucide-react"
-import { useEffect, useState } from "react"
+import { ArrowRight, Download, Github, Linkedin, MapPin, Twitter } from "lucide-react"
+import { profile } from "@/data/profile"
+
+const stack = ["Next.js", "TypeScript", "Node.js", "Spring Boot", "MongoDB", "PostgreSQL", "Paystack"]
 
 export function Hero() {
-  const [isVisible, setIsVisible] = useState(false)
-
-  useEffect(() => {
-    setIsVisible(true)
-  }, [])
-
   return (
-    <section className="min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-24 pb-16">
-      <div className="max-w-4xl w-full">
-        <div
-          className={`space-y-6 transition-all duration-1000 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-          }`}
-        >
-          <p className="text-primary font-mono text-sm sm:text-base mb-2">Hi, my name is</p>
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold text-foreground mb-4">Ak David</h1>
-          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold text-muted-foreground">
-            Software Engineer • Full-Stack Developer
-          </h2>
-          <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl leading-relaxed">
-            Crafting responsive, accessible, and visually engaging web experiences that connect people and technology.
-          </p>
+    <section id="top" className="relative overflow-hidden px-5 pb-20 pt-32 sm:px-8 sm:pt-40">
+      <div className="bg-grid pointer-events-none absolute inset-0" aria-hidden />
+      <div
+        className="pointer-events-none absolute -top-40 right-[-10%] h-[480px] w-[480px] rounded-full bg-brand opacity-[0.08] blur-3xl"
+        aria-hidden
+      />
 
+      <div className="relative mx-auto max-w-6xl">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur sm:text-sm">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
+          </span>
+          Currently {profile.current.title.toLowerCase()} at{" "}
+          <span className="font-medium text-foreground">{profile.current.company}</span>
+        </div>
 
-          <div className="flex flex-wrap gap-4 pt-6">
-            <Button asChild size="lg" className="group">
-              <a href="#projects">
-                View Projects
-                <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+        <h1 className="mt-8 text-5xl font-semibold tracking-tight text-foreground sm:text-7xl lg:text-8xl">
+          {profile.name}
+          <span className="text-brand">.</span>
+        </h1>
+        <p className="mt-4 text-2xl font-medium tracking-tight text-muted-foreground sm:text-3xl">
+          {profile.role} building software for Nigerian businesses.
+        </p>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">{profile.headline}</p>
+
+        <div className="mt-10 flex flex-wrap items-center gap-3">
+          <Button asChild size="lg" className="group">
+            <a href="#work">
+              See my work
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </a>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <a href="#contact">Get in touch</a>
+          </Button>
+          {profile.cvUrl && (
+            <Button asChild size="lg" variant="ghost">
+              <a href={profile.cvUrl} download>
+                <Download className="h-4 w-4" />
+                Download CV
               </a>
             </Button>
-            <Button asChild variant="outline" size="lg">
-              <a href="#contact">Connect</a>
-            </Button>
-          </div>
-
-          <div className="flex gap-6 pt-8">
-            <a
-              href="https://github.com/shadowless16"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors"
-            >
-              <Github className="h-5 w-5" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/david-akinwumi-tech/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors"
-            >
-              <Linkedin className="h-5 w-5" />
-            </a>
-            <a
-              href="https://x.com/ak_david_"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors"
-            >
-              <Twitter className="h-5 w-5" />
-            </a>
-          </div>
+          )}
         </div>
+
+        <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin className="h-4 w-4" />
+            {profile.location}
+          </span>
+          <a href={profile.socials.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-foreground">
+            <Github className="h-4 w-4" /> GitHub
+          </a>
+          <a href={profile.socials.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-foreground">
+            <Linkedin className="h-4 w-4" /> LinkedIn
+          </a>
+          <a href={profile.socials.x} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-foreground">
+            <Twitter className="h-4 w-4" /> X
+          </a>
+        </div>
+
+        <ul className="mt-16 flex flex-wrap gap-2 border-t border-border pt-8" aria-label="Main tools">
+          {stack.map((tool) => (
+            <li key={tool} className="rounded-md border border-border bg-card/50 px-3 py-1 font-mono text-xs text-muted-foreground">
+              {tool}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

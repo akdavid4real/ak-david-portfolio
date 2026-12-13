@@ -14,11 +14,26 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 })
 
+const description =
+  "Ak David is a full-stack developer in Lagos building web and mobile products with Next.js, Node.js, Spring Boot, MongoDB and PostgreSQL."
+
 export const metadata: Metadata = {
-  title: "Ak David - Software Engineer",
-  description:
-    "Backend & Full Stack Developer building reliable, fast, and scalable web systems for the future of Africa.",
-    generator: 'v0.app'
+  metadataBase: new URL("https://ak-david-portfolio.vercel.app"),
+  title: "Ak David | Full-Stack Developer in Lagos",
+  description,
+  openGraph: {
+    title: "Ak David | Full-Stack Developer",
+    description,
+    url: "https://ak-david-portfolio.vercel.app",
+    siteName: "Ak David",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Ak David | Full-Stack Developer",
+    description,
+    creator: "@ak_david_",
+  },
 }
 
 export default function RootLayout({
