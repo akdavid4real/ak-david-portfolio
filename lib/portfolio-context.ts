@@ -27,7 +27,7 @@ export function buildPortfolioContext() {
   const projectLines = projects
     .map((p) => {
       const links = p.links.map((l) => `${l.label}: ${l.href}`).join(", ")
-      return `${p.title} (${p.kind}). ${p.description} Stack: ${p.technologies.join(", ")}. ${links}`
+      return `${p.title} (${p.kind}). ${p.description}${p.technologies.length ? ` Stack: ${p.technologies.join(", ")}.` : ""} ${links}`
     })
     .join("\n\n")
 

@@ -26,7 +26,9 @@ function Picture({ project, className }: { project: Project; className?: string 
     <div className={cn("flex h-full w-full flex-col justify-between bg-code p-6 text-code-foreground", className)}>
       <span className="label text-brand">{project.kind}</span>
       <span className="display text-6xl">{project.title}</span>
-      <span className="label opacity-70">{project.technologies.slice(0, 4).join(" / ")}</span>
+      {project.technologies.length > 0 && (
+        <span className="label opacity-70">{project.technologies.slice(0, 4).join(" / ")}</span>
+      )}
     </div>
   )
 }
@@ -94,7 +96,7 @@ export function Projects() {
           label="Selected work"
           title={["Selected", "work"]}
           aside={`${pad(featuredProjects.length)} projects`}
-          intro="Platforms for schools, a church, a registration agency, developers and hungry customers. Most are live: open one and click through."
+          intro="Health, wellbeing, affiliate and meal-planning products first, then schools, a church, a registration agency and more. Most are live: open one and click through."
         />
 
         <ul className="mt-16 border-b border-border md:mt-24" onPointerMove={onMove} onPointerLeave={() => setHovered(null)}>
@@ -151,7 +153,9 @@ export function Projects() {
                             ))}
                           </ul>
                         )}
-                        <p className="label mt-8 leading-6 text-muted-foreground">{project.technologies.join(" / ")}</p>
+                        {project.technologies.length > 0 && (
+                          <p className="label mt-8 leading-6 text-muted-foreground">{project.technologies.join(" / ")}</p>
+                        )}
                         <div className="mt-8">
                           <Links project={project} />
                         </div>

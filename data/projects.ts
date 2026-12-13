@@ -22,6 +22,70 @@ const gh = (repo: string) => `https://github.com/akdavid4real/${repo}`
 
 export const projects: Project[] = [
   {
+    title: "NactiveHealth",
+    kind: "Current role: digital health platform",
+    description:
+      "Patients in Nigeria find verified doctors by specialty, book in-person or video consultations, and keep their health records and medication reminders in one place. Providers get their own dashboard for bookings, virtual visits and patient follow-up.",
+    highlights: [
+      "Patient and provider apps on iOS, Android and the web",
+      "Secure video consultations and appointment booking",
+      "Health records, reminders and NDPR-aligned data handling",
+    ],
+    technologies: [],
+    links: [
+      { label: "Website", href: "https://nactivehealth.com/" },
+      { label: "App Store", href: "https://apps.apple.com/ng/app/nactivehealth-doctor-booking/id6756380887" },
+      { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.nactive.nactivehealth" },
+    ],
+    featured: true,
+    image: "/projects/nactivehealth.jpg",
+  },
+  {
+    title: "Quedium",
+    kind: "Talent and wellbeing platform",
+    description:
+      "An AI-assisted platform for employee wellbeing and growth. People start with a private AI-guided intake and can ask for follow-up from qualified counsellors, take the PIA-50 patterns assessment, and learn at their own pace, while organisations see only safe, anonymised culture insights.",
+    highlights: [
+      "Private AI intake with consented human follow-up",
+      "PIA-50 assessment and self-paced learning paths",
+      "Aggregate workforce insights that never expose individuals",
+    ],
+    technologies: [],
+    links: [{ label: "Website", href: "https://quedium.com/" }],
+    featured: true,
+    image: "/projects/quedium.jpg",
+  },
+  {
+    title: "WMAP",
+    kind: "Affiliate marketing platform",
+    description:
+      "Wealth Masters Affiliate Program: affiliates share tracked links for education, property and technology offers, and one workspace follows every click, lead and verified sale through commission review to payout.",
+    highlights: [
+      "Referral tracking from link to confirmed sale",
+      "Commission review and payouts in naira and dollars",
+      "Monthly reward tiers, leaderboard and seller onboarding",
+    ],
+    technologies: [],
+    links: [{ label: "Website", href: "https://www.joinwmap.com/" }],
+    featured: true,
+    image: "/projects/wmap.jpg",
+  },
+  {
+    title: "Pantry to Plate",
+    kind: "Meal-planning app",
+    description:
+      "Meal planning that starts from what is already in your kitchen. It suggests recipes from the ingredients you have, builds a weekly plan, lists only what is missing for the shop, and keeps steps and timers on screen while you cook.",
+    highlights: [
+      "Pantry-aware recipe suggestions",
+      "Weekly planner with a shopping list of only the gaps",
+      "Nutrition cues and a hands-free cooking mode",
+    ],
+    technologies: [],
+    links: [{ label: "Website", href: "https://www.pantrytoplate.name.ng/" }],
+    featured: true,
+    image: "/projects/pantry-to-plate.jpg",
+  },
+  {
     title: "EduFlow",
     kind: "School management system",
     description:
