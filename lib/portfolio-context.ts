@@ -1,4 +1,4 @@
-import { experience, profile, skills } from "@/data/profile"
+import { experience, practices, profile, skills } from "@/data/profile"
 import { projects } from "@/data/projects"
 
 // Builds the assistant's briefing from the same data the page shows,
@@ -19,6 +19,10 @@ export function buildPortfolioContext() {
   const currentLine = isPlaceholder(profile.current.company)
     ? `Currently works as a ${profile.current.title.toLowerCase()} at a healthcare startup.`
     : `Currently works as a ${profile.current.title.toLowerCase()} at ${profile.current.company}.`
+
+  const practiceLines = practices
+    .map((p) => `${p.title} (${p.source.label}): ${p.summary} ${p.points.join("; ")}.`)
+    .join("\n")
 
   const projectLines = projects
     .map((p) => {
@@ -42,6 +46,9 @@ ${jobLines}
 
 Projects:
 ${projectLines}
+
+How Ak builds (engineering examples from public repos):
+${practiceLines}
 
 Contact: email ${profile.email}, GitHub ${profile.socials.github}, LinkedIn ${profile.socials.linkedin}, X ${profile.socials.x}.`
 }

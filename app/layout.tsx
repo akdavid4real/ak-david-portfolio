@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 
@@ -14,8 +14,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 })
 
+// Serif italic used for a word or two in each heading.
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+})
+
 const description =
-  "Ak David is a full-stack developer in Lagos building web and mobile products with Next.js, Node.js, Spring Boot, MongoDB and PostgreSQL."
+  "Ak David is a full-stack developer in Lagos, building NactiveHealth and shipping web and mobile products with Next.js, Node.js, Spring Boot, MongoDB and PostgreSQL."
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ak-david-portfolio.vercel.app"),
@@ -42,8 +50,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-      <body>
+    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} antialiased`}>
+      <body className="grain">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
           {children}
         </ThemeProvider>

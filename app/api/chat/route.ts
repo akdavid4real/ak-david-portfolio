@@ -33,6 +33,9 @@ export async function POST(request: Request) {
       parts: [{ text: m.content.slice(0, 2000) }],
     }))
 
+  // Gemini needs the history to open with a user turn, so drop any answer left at the front by the slice.
+  while (recent.length > 0 && recent[0].role === "model") recent.shift()
+
   if (recent.length === 0 || recent[recent.length - 1].role !== "user") {
     return NextResponse.json({ error: "Ask a question first." }, { status: 400 })
   }
