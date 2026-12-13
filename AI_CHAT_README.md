@@ -25,10 +25,13 @@
    cp .env.example .env.local
    ```
 
-2. Add your Gemini API key to `.env.local`:
+2. Add your Gemini API key to `.env.local` (and to the Vercel project's environment variables):
    ```
-   NEXT_PUBLIC_GEMINI_API_KEY=your_actual_api_key_here
+   GEMINI_API_KEY=your_actual_api_key_here
    ```
+   The key is only read on the server, in `app/api/chat/route.ts`, so visitors can't see it.
+   The older `NEXT_PUBLIC_GEMINI_API_KEY` name still works as a fallback, but rename it to
+   `GEMINI_API_KEY` on Vercel when you can: anything starting with `NEXT_PUBLIC_` is meant for the browser.
 
 3. **IMPORTANT**: Never commit `.env.local` to Git (already in `.gitignore`)
 

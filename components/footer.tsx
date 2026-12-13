@@ -1,37 +1,33 @@
 import { Github, Linkedin, Twitter } from "lucide-react"
+import { profile } from "@/data/profile"
 
 export function Footer() {
+  const year = new Date().getFullYear()
+  const socials = [
+    { href: profile.socials.github, label: "GitHub", Icon: Github },
+    { href: profile.socials.linkedin, label: "LinkedIn", Icon: Linkedin },
+    { href: profile.socials.x, label: "X", Icon: Twitter },
+  ]
+
   return (
-    <footer className="border-t border-border py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-muted-foreground font-mono">Built by Ak David • {new Date().getFullYear()}</p>
-          <div className="flex gap-6">
+    <footer className="border-t border-border px-5 py-10 sm:px-8">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
+        <p className="text-sm text-muted-foreground">
+          © {year} {profile.name}. Built with Next.js, hosted on Vercel.
+        </p>
+        <div className="flex gap-5">
+          {socials.map(({ href, label, Icon }) => (
             <a
-              href="https://github.com/shadowless16"
+              key={label}
+              href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors"
+              aria-label={label}
+              className="text-muted-foreground transition-colors hover:text-foreground"
             >
-              <Github className="h-5 w-5" />
+              <Icon className="h-5 w-5" />
             </a>
-            <a
-              href="https://www.linkedin.com/in/david-akinwumi-tech/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors"
-            >
-              <Linkedin className="h-5 w-5" />
-            </a>
-            <a
-              href="https://x.com/ak_david_"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors"
-            >
-              <Twitter className="h-5 w-5" />
-            </a>
-          </div>
+          ))}
         </div>
       </div>
     </footer>
