@@ -22,13 +22,13 @@ export const profile = {
   },
   current: {
     title: "Full-Stack Developer",
-    // TODO(Ak): your employer's name, as you want it shown publicly.
-    company: "[Health startup name]",
+    company: "NactiveHealth",
+    companyUrl: "https://nactivehealth.com/",
   },
   headline:
     "I build web and mobile products end to end, from the database to the screen: school platforms, health tools, online stores and payment flows made for Nigerian users.",
   about: [
-    "I'm a full-stack developer in Lagos. Right now I build product at a healthcare startup, and outside work I ship software for schools, churches and small businesses.",
+    "I'm a full-stack developer in Lagos. Right now I work on NactiveHealth, a digital health platform for Nigeria, and outside work I ship software for schools, churches and small businesses.",
     "Most of my work is TypeScript on both sides: Next.js and React on the front, Node.js and Express behind it, with MongoDB or PostgreSQL underneath. I've also built APIs in Java with Spring Boot and a mobile app with React Native.",
     "I care about the boring parts that make software usable in Nigeria: Paystack checkouts that don't fail halfway, dashboards admins can run without calling me, and pages that load on a slow connection.",
   ],
@@ -71,10 +71,10 @@ export const experience: ExperienceItem[] = [
     period: "[Start month, year] to Present",
     current: true,
     points: [
-      // TODO(Ak): replace with what you actually build there, ideally with one number
-      // (users, clinics, response time, features shipped).
-      "[What you build there, in one line]",
-      "[One result you're proud of, with a number if you have one]",
+      "Full-stack developer on a platform where patients in Nigeria find verified doctors, book appointments, hold video consultations and manage their health records.",
+      // TODO(Ak): replace with one thing you built or shipped there, ideally with a number
+      // (users, doctors onboarded, response time, features shipped).
+      "[One thing you built there, with a number if you have one]",
     ],
   },
   {

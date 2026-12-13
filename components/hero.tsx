@@ -20,7 +20,14 @@ export function Hero() {
             <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
           </span>
           Currently {profile.current.title.toLowerCase()} at{" "}
-          <span className="font-medium text-foreground">{profile.current.company}</span>
+          <a
+            href={profile.current.companyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            {profile.current.company}
+          </a>
         </div>
 
         <h1 className="mt-8 text-5xl font-semibold tracking-tight text-foreground sm:text-7xl lg:text-8xl">
