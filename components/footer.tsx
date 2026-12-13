@@ -10,24 +10,32 @@ export function Footer() {
   ]
 
   return (
-    <footer className="border-t border-border px-5 py-10 sm:px-8">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
-        <p className="text-sm text-muted-foreground">
-          © {year} {profile.name}. Built with Next.js, hosted on Vercel.
+    <footer className="overflow-hidden px-5 pb-8 pt-16 sm:px-8">
+      <div className="mx-auto max-w-6xl">
+        <p
+          aria-hidden
+          className="select-none bg-gradient-to-b from-foreground/15 to-transparent bg-clip-text text-center text-[22vw] font-semibold leading-[0.8] tracking-[-0.06em] text-transparent lg:text-[15rem]"
+        >
+          {profile.name}
         </p>
-        <div className="flex gap-5">
-          {socials.map(({ href, label, Icon }) => (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={label}
-              className="text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <Icon className="h-5 w-5" />
-            </a>
-          ))}
+        <div className="mt-10 flex flex-col items-center justify-between gap-5 border-t border-border pt-8 sm:flex-row">
+          <p className="text-sm text-muted-foreground">
+            © {year} {profile.fullName}. Designed and built in Lagos.
+          </p>
+          <div className="flex gap-2">
+            {socials.map(({ href, label, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="grid h-10 w-10 place-items-center rounded-full border border-border text-muted-foreground transition-all hover:-translate-y-0.5 hover:border-foreground/40 hover:text-foreground"
+              >
+                <Icon className="h-4 w-4" />
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </footer>

@@ -12,6 +12,10 @@ export interface Project {
   technologies: string[]
   links: ProjectLink[]
   featured?: boolean
+  // Screenshot of the live product in /public/projects, taken Dec 2026.
+  image?: string
+  // For projects without a public screen to show, a drawn stand-in instead.
+  visual?: "chat" | "roles"
 }
 
 const gh = (repo: string) => `https://github.com/akdavid4real/${repo}`
@@ -30,6 +34,7 @@ export const projects: Project[] = [
     technologies: ["Next.js 16", "React 19", "TypeScript", "MongoDB", "Gemini AI", "Tailwind CSS"],
     links: [{ label: "Live demo", href: "https://school-management-system-umber-six.vercel.app" }],
     featured: true,
+    image: "/projects/eduflow.jpg",
   },
   {
     title: "CLEOHN",
@@ -47,6 +52,7 @@ export const projects: Project[] = [
       { label: "Code", href: gh("CLEOHN") },
     ],
     featured: true,
+    image: "/projects/cleohn.jpg",
   },
   {
     title: "QuickBite",
@@ -57,6 +63,7 @@ export const projects: Project[] = [
     technologies: ["Java", "Spring Boot", "React 19", "Vite", "SQLite", "Paystack"],
     links: [{ label: "Code", href: gh("quickbite") }],
     featured: true,
+    visual: "roles",
   },
   {
     title: "DevSocial",
@@ -71,6 +78,7 @@ export const projects: Project[] = [
       { label: "V2 code", href: gh("DevSocialV2") },
     ],
     featured: true,
+    visual: "chat",
   },
   {
     title: "Nest Church",
@@ -83,6 +91,7 @@ export const projects: Project[] = [
       { label: "Code", href: gh("the-church-management-system") },
     ],
     featured: true,
+    image: "/projects/nest-church.jpg",
   },
   {
     title: "Newhope Hospital",
@@ -90,11 +99,8 @@ export const projects: Project[] = [
     description:
       "Hospital administration dashboard for patient records, appointment scheduling and staff coordination.",
     technologies: ["Next.js", "TypeScript", "Express", "PostgreSQL", "Tailwind CSS"],
-    links: [
-      { label: "Live demo", href: "https://niit-newhope-hospital-project.vercel.app/dashboard/" },
-      { label: "Code", href: gh("niit-newhope-hospital-project") },
-    ],
-    featured: true,
+    // The old demo deployment returns a Vercel 404 (checked 13 Dec 2026), so only the code is linked.
+    links: [{ label: "Code", href: gh("niit-newhope-hospital-project") }],
   },
   {
     title: "Jumot Collections",
